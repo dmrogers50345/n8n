@@ -52,8 +52,8 @@
     "typescript": "^5.0.0"
   },
   "dependencies": {
-    "ast-types": "^0.16.1",
-    "esprima-next": "^5.8.4",
-    "recast": "^0.22.0"
+    "ast-types": "catalog:",
+    "esprima-next": "catalog:",
+    "recast": "catalog:"
   }
 }
