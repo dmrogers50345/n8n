@@ -16,21 +16,18 @@ import {
 } from 'n8n-workflow';
 
 import {
-	ExecutionType,
-	type InvokeAgentDetails,
 	InvokeAgentScope,
-	type TenantDetails,
 	BaggageBuilder,
 	ObservabilityManager,
 	type Builder,
 	defaultObservabilityConfigurationProvider,
 } from '@microsoft/agents-a365-observability';
 import { type Activity, ActivityTypes } from '@microsoft/agents-activity';
-import { v4 as uuid } from 'uuid';
 import { invokeAgent } from './langchain-utils';
 import {
 	McpToolServerConfigurationService,
 	defaultToolingConfigurationProvider,
+	type MCPServerConfig,
 } from '@microsoft/agents-a365-tooling';
 
 import type { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -132,6 +129,28 @@ export const microsoftMcpServers: INodePropertyOptions[] = [
 
 const MS_TENANT_ID_HEADER = 'x-ms-tenant-id';
 
+function hasAuthorizationHeader(headers: Record<string, string>) {
+	return Object.keys(headers).some((headerName) => headerName.toLowerCase() === 'authorization');
+}
+
+function getMcpServerHeaders(
+	server: MCPServerConfig,
+	mcpAuthToken: string,
+	tenantId: string | undefined,
+) {
+	const headers: Record<string, string> = { ...(server.headers ?? {}) };
+
+	if (mcpAuthToken && !hasAuthorizationHeader(headers)) {
+		headers.Authorization = `Bearer ${mcpAuthToken}`;
+	}
+
+	if (tenantId) {
+		headers[MS_TENANT_ID_HEADER] = tenantId;
+	}
+
+	return headers;
+}
+
 function isMicrosoftObservabilityEnabled(): boolean {
 	return (
 		process.env.ENABLE_OBSERVABILITY === 'true' &&
@@ -189,13 +208,7 @@ export async function getMicrosoftMcpTools(
 	const timeout = 60000;
 
 	for (const server of servers) {
-		const headers: Record<string, string> = {};
-		if (mcpAuthToken) {
-			headers['Authorization'] = `Bearer ${mcpAuthToken}`;
-		}
-		if (tenantId) {
-			headers[MS_TENANT_ID_HEADER] = tenantId;
-		}
+		const headers = getMcpServerHeaders(server, mcpAuthToken, tenantId);
 
 		const clientResult = await connectMcpClient({
 			serverTransport: 'httpStreamable', // Microsoft servers use HTTP
@@ -279,33 +292,31 @@ export const configureActivityCallback = (
 	return async (turnContext: TurnContext) => {
 		const agentId = turnContext.activity.recipient?.agenticAppId ?? clientId;
 		const agentName = turnContext.activity.recipient?.name ?? 'Microsoft Agent 365';
-		const tenantDetails: TenantDetails = {
-			tenantId: turnContext.activity.recipient?.tenantId ?? tenantId ?? '',
-		};
+		const resolvedTenantId = turnContext.activity.recipient?.tenantId ?? tenantId ?? '';
 		const conversationId = turnContext.activity.conversation?.id;
 		const inputText = turnContext.activity.text || '';
 
 		const baggageScope = new BaggageBuilder()
-			.tenantId(tenantDetails.tenantId)
+			.tenantId(resolvedTenantId)
 			.agentId(agentId)
-			.correlationId(uuid())
 			.agentName(agentName)
 			.conversationId(conversationId)
 			.build();
 
 		await baggageScope.run(async () => {
-			const invokeAgentDetails: InvokeAgentDetails = {
-				agentId,
-				agentName,
-				conversationId,
-				request: {
+			const invokeAgentScope = InvokeAgentScope.start(
+				{
 					content: inputText || 'Unknown text',
-					executionType: ExecutionType.HumanToAgent,
 					sessionId: conversationId,
+					conversationId,
 				},
-			};
-
-			const invokeAgentScope = InvokeAgentScope.start(invokeAgentDetails, tenantDetails);
+				{},
+				{
+					agentId,
+					agentName,
+					tenantId: resolvedTenantId,
+				},
+			);
 
 			await invokeAgentScope.withActiveSpanAsync(async () => {
 				invokeAgentScope.recordInputMessages([inputText || 'Unknown text']);
@@ -345,7 +356,7 @@ export const configureActivityCallback = (
 							mcpLogs = result?.logs;
 						}
 					} catch (error) {
-						console.log('Error retrieving MCP tools');
+						console.error('Error retrieving MCP tools:', error);
 					}
 				}
 
