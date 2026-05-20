@@ -3,42 +3,50 @@ import type { PushMessage } from '@n8n/api-types';
 
 import { usePushConnectionStore } from '@/app/stores/pushConnection.store';
 import {
-	builderCreditsUpdated,
-	testWebhookDeleted,
-	testWebhookReceived,
-	reloadNodeType,
-	removeNodeType,
-	nodeDescriptionUpdated,
-	nodeExecuteBefore,
-	nodeExecuteAfter,
-	nodeExecuteAfterData,
-	executionStarted,
-	sendWorkerStatusMessage,
-	sendConsoleMessage,
-	workflowFailedToActivate,
-	executionFinished,
-	executionRecovered,
-	workflowActivated,
-	workflowDeactivated,
-	workflowAutoDeactivated,
-	workflowSettingsUpdated,
+	useBuilderCreditsUpdated,
+	useTestWebhookDeleted,
+	useTestWebhookReceived,
+	useReloadNodeType,
+	useRemoveNodeType,
+	useNodeDescriptionUpdated,
+	useNodeExecuteBefore,
+	useNodeExecuteAfter,
+	useNodeExecuteAfterData,
+	useExecutionStarted,
+	useSendWorkerStatusMessage,
+	useSendConsoleMessage,
+	useWorkflowFailedToActivate,
+	useExecutionFinished,
+	useExecutionRecovered,
+	useWorkflowActivated,
+	useWorkflowDeactivated,
+	useWorkflowAutoDeactivated,
+	useWorkflowSettingsUpdated,
 } from '@/app/composables/usePushConnection/handlers';
-import { injectWorkflowState, type WorkflowState } from '@/app/composables/useWorkflowState';
 import { createEventQueue } from '@n8n/utils/event-queue';
-import type { useRouter } from 'vue-router';
 
-export function usePushConnection({
-	router,
-	workflowState,
-}: {
-	router: ReturnType<typeof useRouter>;
-	workflowState?: WorkflowState;
-}) {
+export function usePushConnection() {
 	const pushStore = usePushConnectionStore();
-	const options = {
-		router,
-		workflowState: workflowState ?? injectWorkflowState(),
-	};
+
+	const { testWebhookDeleted } = useTestWebhookDeleted();
+	const { testWebhookReceived } = useTestWebhookReceived();
+	const { nodeExecuteBefore } = useNodeExecuteBefore();
+	const { nodeExecuteAfter } = useNodeExecuteAfter();
+	const { nodeExecuteAfterData } = useNodeExecuteAfterData();
+	const { executionStarted } = useExecutionStarted();
+	const { reloadNodeType } = useReloadNodeType();
+	const { removeNodeType } = useRemoveNodeType();
+	const { nodeDescriptionUpdated } = useNodeDescriptionUpdated();
+	const { sendWorkerStatusMessage } = useSendWorkerStatusMessage();
+	const { sendConsoleMessage } = useSendConsoleMessage();
+	const { workflowActivated } = useWorkflowActivated();
+	const { workflowDeactivated } = useWorkflowDeactivated();
+	const { workflowAutoDeactivated } = useWorkflowAutoDeactivated();
+	const { workflowFailedToActivate } = useWorkflowFailedToActivate();
+	const { executionFinished } = useExecutionFinished();
+	const { executionRecovered } = useExecutionRecovered();
+	const { workflowSettingsUpdated } = useWorkflowSettingsUpdated();
+	const { builderCreditsUpdated } = useBuilderCreditsUpdated();
 
 	const { enqueue } = createEventQueue<PushMessage>(processEvent);
 
@@ -62,9 +70,9 @@ export function usePushConnection({
 	async function processEvent(event: PushMessage) {
 		switch (event.type) {
 			case 'testWebhookDeleted':
-				return await testWebhookDeleted(event, options);
+				return await testWebhookDeleted(event);
 			case 'testWebhookReceived':
-				return await testWebhookReceived(event, options);
+				return await testWebhookReceived(event);
 			case 'reloadNodeType':
 				return await reloadNodeType(event);
 			case 'removeNodeType':
@@ -72,9 +80,9 @@ export function usePushConnection({
 			case 'nodeDescriptionUpdated':
 				return await nodeDescriptionUpdated(event);
 			case 'nodeExecuteBefore':
-				return await nodeExecuteBefore(event, options);
+				return await nodeExecuteBefore(event);
 			case 'nodeExecuteAfter':
-				return await nodeExecuteAfter(event, options);
+				return await nodeExecuteAfter(event);
 			case 'nodeExecuteAfterData':
 				return await nodeExecuteAfterData(event);
 			case 'executionStarted':
@@ -86,9 +94,9 @@ export function usePushConnection({
 			case 'workflowFailedToActivate':
 				return await workflowFailedToActivate(event);
 			case 'executionFinished':
-				return await executionFinished(event, options);
+				return await executionFinished(event);
 			case 'executionRecovered':
-				return await executionRecovered(event, options);
+				return await executionRecovered(event);
 			case 'workflowActivated':
 				return await workflowActivated(event);
 			case 'workflowDeactivated':
