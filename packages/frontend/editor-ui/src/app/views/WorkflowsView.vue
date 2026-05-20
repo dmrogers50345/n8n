@@ -61,6 +61,7 @@ import type {
 import { useFoldersStore } from '@/features/core/folders/folders.store';
 import { useFavoritesStore } from '@/app/stores/favorites.store';
 import { useProjectsStore } from '@/features/collaboration/projects/projects.store';
+import { useExtractWebhookId } from '@/app/composables/useExtractWebhookId';
 import { useSettingsStore } from '@/app/stores/settings.store';
 import { useSourceControlStore } from '@/features/integrations/sourceControl.ee/sourceControl.store';
 import { useTagsStore } from '@/features/shared/tags/tags.store';
@@ -137,6 +138,7 @@ const usersStore = useUsersStore();
 const workflowsStore = useWorkflowsStore();
 const workflowsListStore = useWorkflowsListStore();
 const settingsStore = useSettingsStore();
+const extractWebhookId = useExtractWebhookId();
 const projectsStore = useProjectsStore();
 const telemetry = useTelemetry();
 const uiStore = useUIStore();
