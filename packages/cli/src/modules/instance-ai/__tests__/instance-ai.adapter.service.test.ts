@@ -1,5 +1,5 @@
-// Mock the barrel import so these adapter tests only exercise local formatting helpers.
-jest.mock('@n8n/instance-ai', () => ({
+// Mock the shared sanitizer so these adapter tests only exercise local formatting helpers.
+jest.mock('@n8n/ai-utilities', () => ({
 	wrapUntrustedData(content: string, source: string, label?: string): string {
 		const esc = (s: string) =>
 			s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -996,7 +996,9 @@ function createNodeAdapterForTests(nodes: Array<Record<string, unknown>>) {
 		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[28],
 		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[29],
 		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[30],
-		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[31],
+		{
+			createLazyAdapter: jest.fn().mockReturnValue({ search: jest.fn(), fetchUrl: jest.fn() }),
+		} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[31],
 	);
 
 	(
@@ -1127,7 +1129,9 @@ function createDataTableAdapterForTests(overrides?: {
 		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[28],
 		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[29],
 		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[30],
-		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[31],
+		{
+			createLazyAdapter: jest.fn().mockReturnValue({ search: jest.fn(), fetchUrl: jest.fn() }),
+		} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[31],
 	);
 
 	const adapter = service.createContext(mockUser).dataTableService;
@@ -1422,7 +1426,9 @@ function createWorkflowAdapterForTests(overrides?: {
 		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[28],
 		mockTelemetry as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[29],
 		mockAiBuilderTemporaryWorkflowRepository as unknown as AiBuilderTemporaryWorkflowRepository,
-		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[31],
+		{
+			createLazyAdapter: jest.fn().mockReturnValue({ search: jest.fn(), fetchUrl: jest.fn() }),
+		} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[31],
 	);
 
 	const context = service.createContext(mockUser, { threadId: 'thread-1' });
@@ -1906,7 +1912,9 @@ function createExecutionAdapterForTests(overrides?: { sharingEnabled?: boolean }
 		mockRoleService as unknown as RoleService,
 		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[29],
 		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[30],
-		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[31],
+		{
+			createLazyAdapter: jest.fn().mockReturnValue({ search: jest.fn(), fetchUrl: jest.fn() }),
+		} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[31],
 	);
 
 	const adapter = service.createContext(mockUser).executionService;
@@ -2174,7 +2182,9 @@ function createRunAdapterForTests(
 		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[28],
 		mockTelemetry as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[29],
 		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[30],
-		{} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[31],
+		{
+			createLazyAdapter: jest.fn().mockReturnValue({ search: jest.fn(), fetchUrl: jest.fn() }),
+		} as unknown as ConstructorParameters<typeof InstanceAiAdapterService>[31],
 	);
 
 	const adapter = service.createContext(mockUser, { threadId: options?.threadId }).executionService;
