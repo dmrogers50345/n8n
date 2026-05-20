@@ -1,5 +1,6 @@
 import type { WorkflowEntity } from '@n8n/db';
 import { Service } from '@n8n/di';
+import type { IConnections, INode } from 'n8n-workflow';
 
 import {
 	serializedWorkflowSchema,
@@ -17,8 +18,35 @@ export class WorkflowSerializer {
 			settings: workflow.settings,
 			versionId: workflow.versionId,
 			parentFolderId: workflow.parentFolder?.id ?? null,
-			active: workflow.activeVersionId === workflow.versionId,
+			activeVersionId: workflow.activeVersionId ?? null,
 			isArchived: workflow.isArchived,
 		});
+	}
+
+	/**
+	 * Turns a workflow from a package back into something we can save on
+	 * the target instance.
+	 *
+	 * We drop anything the target owns — its id, versionId, where it lives,
+	 * activation state, timestamps — so the caller can set those fresh.
+	 * The content of the workflow comes along, and we keep whichever
+	 * archived state the source had it in.
+	 */
+	deserialize(wire: SerializedWorkflow): Partial<WorkflowEntity> {
+		// The zod schema is a deliberate subset of INode/IConnections — narrower
+		// than the runtime types (no NodeConnectionType brand, fewer optional
+		// fields). The wire has already been zod-validated so the cast is safe.
+		const partial: Partial<WorkflowEntity> = {
+			name: wire.name,
+			nodes: wire.nodes as INode[],
+			connections: wire.connections as IConnections,
+			isArchived: wire.isArchived,
+		};
+
+		if (wire.settings !== undefined) {
+			partial.settings = wire.settings;
+		}
+
+		return partial;
 	}
 }
