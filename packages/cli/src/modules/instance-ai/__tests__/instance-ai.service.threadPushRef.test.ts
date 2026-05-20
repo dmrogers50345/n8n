@@ -12,11 +12,16 @@ jest.mock('@n8n/instance-ai', () => {
 		SnapshotManager: class {},
 		createSandbox: jest.fn(),
 		createWorkspace: jest.fn(),
+		setupSandboxWorkspace: jest.fn(),
 		workflowBuildOutcomeSchema: z.object({}),
 		handleBuildOutcome: jest.fn(),
 		handleVerificationVerdict: jest.fn(),
 		createInstanceAgent: jest.fn(),
 		createAllTools: jest.fn(),
+		loadInstanceAiRuntimeSkillSource: jest.fn(() => ({
+			registry: { skills: [] },
+			loadSkill: jest.fn(),
+		})),
 	};
 });
 
@@ -70,7 +75,6 @@ describe('InstanceAiService — threadPushRef lifetime', () => {
 			eventBus: { clearThread: jest.Mock };
 			finalizeRemainingMessageTraceRoots: jest.Mock;
 			deleteTraceContextsForThread: jest.Mock;
-			builderSandboxSessions: { cleanupThread: jest.Mock };
 			destroySandbox: jest.Mock;
 			reapAiTemporaryForThreadCleanup: jest.Mock;
 			clearThreadState: (threadId: string) => Promise<void>;
@@ -89,7 +93,6 @@ describe('InstanceAiService — threadPushRef lifetime', () => {
 		service.eventBus = { clearThread: jest.fn() };
 		service.finalizeRemainingMessageTraceRoots = jest.fn(async () => {});
 		service.deleteTraceContextsForThread = jest.fn();
-		service.builderSandboxSessions = { cleanupThread: jest.fn(async () => {}) };
 		service.destroySandbox = jest.fn(async () => {});
 		service.reapAiTemporaryForThreadCleanup = jest.fn(async () => {});
 

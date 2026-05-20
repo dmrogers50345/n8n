@@ -44,6 +44,24 @@ export type {
 export { createInstanceAgent } from './agent/instance-agent';
 export { createSubAgent } from './agent/sub-agent-factory';
 export type { SubAgentOptions } from './agent/sub-agent-factory';
+export {
+	INSTANCE_AI_SKILLS_DIR,
+	hasRuntimeSkills,
+	loadInstanceAiRuntimeSkillSource,
+} from './skills/runtime-skills';
+export {
+	materializeRuntimeSkillsIntoWorkspace,
+	attachRuntimeSkillEnvironment,
+	SANDBOX_RUNTIME_SKILLS_DIR,
+	SANDBOX_RUNTIME_SKILL_REGISTRY_FILE,
+	N8N_SKILLS_DIR_ENV,
+	N8N_SKILL_DIR_ENV,
+	N8N_WORKSPACE_DIR_ENV,
+} from './skills/materialize-runtime-skills';
+export type {
+	MaterializedRuntimeSkill,
+	MaterializedRuntimeSkills,
+} from './skills/materialize-runtime-skills';
 export { createAllTools, createOrchestrationTools } from './tools';
 export { startBuildWorkflowAgentTask } from './tools/orchestration/build-workflow-agent.tool';
 export {
@@ -83,6 +101,7 @@ export type { SuspensionInfo, Resumable } from './utils/stream-helpers';
 export { buildAgentTreeFromEvents, findAgentNodeInTree } from './utils/agent-tree';
 export { createSandbox, createWorkspace } from './workspace/create-workspace';
 export type { SandboxConfig } from './workspace/create-workspace';
+export { getWorkspaceRoot, setupSandboxWorkspace } from './workspace/sandbox-setup';
 export { BuilderSandboxFactory } from './workspace/builder-sandbox-factory';
 export type { BuilderWorkspace } from './workspace/builder-sandbox-factory';
 export { SnapshotManager } from './workspace/snapshot-manager';
